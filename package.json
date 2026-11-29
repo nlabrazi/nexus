@@ -3,6 +3,7 @@
   "displayName": "Nexus",
   "description": "Private remote bridge for coding agents",
   "version": "1.3.0",
+  "license": "UNLICENSED",
   "publisher": "nabster",
   "icon": "assets/icon.png",
   "repository": {
