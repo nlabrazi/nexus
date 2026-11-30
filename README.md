@@ -1,75 +1,67 @@
-<a name="readme-top"></a>
+<a id="readme-top"></a>
 
 <!-- PROJECT SHIELDS -->
-[![Windows][windows-shield]][windows-url]
-[![Android][android-shield]][android-url]
-[![TypeScript][typescript-shield]][typescript-url]
-[![Node.js][node-shield]][node-url]
-[![Vue.js][vue-shield]][vue-url]
-[![License][license-shield]][license-url]
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![Proprietary License][license-shield]][license-url]
+[![LinkedIn][linkedin-shield]][linkedin-url]
 
 <!-- TABLE OF CONTENTS -->
 <details>
   <summary>Table of Contents</summary>
   <ol>
     <li>
-      <a href="#-about-the-project">About The Project</a>
+      <a href="#about-the-project">About The Project</a>
       <ul>
-        <li><a href="#ℹ️-description">Description</a></li>
-        <li><a href="#-core-features">Core Features</a></li>
-        <li><a href="#️-architecture">Architecture</a></li>
-        <li><a href="#️-built-with">Built With</a></li>
+        <li><a href="#description">Description</a></li>
+        <li><a href="#core-features">Core Features</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#planned-features">Planned Features</a></li>
+        <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
     <li>
-      <a href="#-getting-started">Getting Started</a>
+      <a href="#getting-started">Getting Started</a>
       <ul>
-        <li><a href="#-requirements">Requirements</a></li>
-        <li><a href="#-development-installation">Development Installation</a></li>
-        <li><a href="#-codex-setup">Codex Setup</a></li>
-        <li><a href="#-gemini-antigravity-setup">Gemini Antigravity Setup</a></li>
-        <li><a href="#-claude-code-setup">Claude Code Setup</a></li>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#configuration">Configuration</a></li>
+        <li><a href="#usage">Usage</a></li>
+        <li><a href="#security-model">Security Model</a></li>
+        <li><a href="#private-packaging">Private Packaging</a></li>
+        <li><a href="#tests">Tests</a></li>
       </ul>
     </li>
     <li>
-      <a href="#-daily-usage">Daily Usage</a>
+      <a href="#contributing">Contributing</a>
       <ul>
-        <li><a href="#-windows-system-tray-nexusexe">Windows System Tray (Nexus.exe)</a></li>
-        <li><a href="#-mobile--web-app-controls">Mobile & Web App Controls</a></li>
+        <li><a href="#license">License</a></li>
+        <li><a href="#contact">Contact</a></li>
       </ul>
     </li>
-    <li>
-      <a href="#-security-model">Security Model</a>
-    </li>
-    <li>
-      <a href="#-private-packaging--installation">Private Packaging & Installation</a>
-    </li>
-    <li>
-      <a href="#-testing--validation">Testing & Validation</a>
-    </li>
-    <li>
-      <a href="#-development-commands">Development Commands</a>
-    </li>
-    <li>
-      <a href="#-roadmap">Roadmap</a>
-    </li>
-    <li><a href="#-license">License</a></li>
   </ol>
 </details>
 
----
+<!-- ABOUT THE PROJECT -->
+<a id="about-the-project"></a>
+# 🧠 About The Project — Nexus
 
-# 🧠 About The Project
+<p align="center">
+  <a href="https://github.com/nlabrazi/nexus">
+    <img src="docs/banner.jpg" alt="Nexus Banner" width="100%" />
+  </a>
+</p>
 
+<a id="description"></a>
 ### ℹ️ Description
 
-**Nexus** is a private standalone daemon (`Nexus.exe` + WSL backend) and mobile/web application (Nuxt 4 + Capacitor Android) that turns a smartphone or browser into a real-time remote control for local coding agents (**OpenAI Codex**, **Google Gemini Antigravity**, **Anthropic Claude Code**, and **Nexus Brain**).
+**Nexus** is a private standalone TypeScript daemon (`Nexus.exe` + WSL backend) and mobile/web application (**Nuxt 4** + **Capacitor 8** Android) that turns a smartphone or browser into a real-time, voice-enabled remote control for local coding agents (**OpenAI Codex**, **Google Gemini Antigravity**, **Anthropic Claude Code**, and **Nexus Brain**).
 
-The goal is simple: keep the real development environment on the workstation while allowing safe, responsive, voice-enabled remote interaction from a smartphone or desktop browser.
+The goal is simple: keep your real development environment, Git repositories, and agent CLIs safely on your workstation while interacting with them from anywhere on your private LAN or Tailscale network.
 
-`Nexus.exe` runs silently in the Windows System Tray, manages the WSL `nexus-daemon` process (`dist/daemon.js`) on port `4040`, serves the static Web PWA, streams real-time WebSocket events, and orchestrates local coding agents against your repositories.
-
-Typical use case:
+`Nexus.exe` runs quietly in the Windows System Tray, supervises the WSL `nexus-daemon` process (`dist/daemon.js`, default port `4040`), serves the static Web PWA, streams real-time WebSocket events, and orchestrates local coding agents against your repositories. *(Earlier VS Code extension entrypoints were retired in favor of this standalone unified daemon.)*
 
 ```text
 📱 Android App (APK) / Web PWA
@@ -85,58 +77,29 @@ Typical use case:
 📱 Android App / Web PWA
 ```
 
-Nexus is not intended to replace your IDE, Git, Codex, Antigravity, or Claude Code. It acts as a unified, low-latency bridge between them and your mobile device.
+Nexus does not replace your IDE, Git, Codex, Antigravity, or Claude Code — it acts as a unified, low-latency bridge between your workstation and mobile device.
 
 ---
 
-## ⚡ Core Features
+<a id="core-features"></a>
+### ⚡ Core Features
 
-- 🖥️ **Native Windows System Tray (`Nexus.exe`)**
-  - Single-click native C# launcher (`windows/NexusTray.cs`) managing the WSL background daemon in `tmux`.
-  - Health monitoring (`/health`), one-click browser launch, Tailscale/LAN URL copy, and "Start with Windows" shortcut.
-
-- 🔀 **Multi-Agent Support (Brain, Codex, Antigravity & Claude Code)**
-  - Seamlessly switch between **Nexus Brain**, **OpenAI Codex**, **Google Gemini Antigravity (`agy`)**, and **Anthropic Claude Code (`claude`)**.
-  - Unified [`AgentService`](src/runtime/agent-service.ts) contract across all coding backends: session lifecycle, model & reasoning-effort discovery, token telemetry, turn timeouts, and cancellation.
-  - One-tap **Brain → Code Handoff**: brainstorm an architectural solution with Brain, then forward the actionable proposal directly to Codex, Antigravity, or Claude Code.
-
-- 🧠 **Nexus Brain (Cloud Providers & Local Fallback)**
-  - Dedicated conversational intelligence for brainstorming, architectural discussions, and codebase exploration.
-  - Routes through configured Cerebras, Groq, Gemini, and free OpenRouter models, then local Ollama. See [cloud setup](docs/brain-cloud.md).
-  - Zero token consumption from paid coding agent quotas during planning phases.
-  - Persistent persona, project preferences, and project memory synchronized locally and via Upstash Redis.
-
-- 🤖 **OpenAI Codex Integration**
-  - Starts Codex through `codex app-server --stdio` over JSON-RPC.
-  - Creates and reuses workspace-bound Codex sessions with streaming deltas, diff capture, and interactive approvals.
-
-- ✨ **Google Gemini Antigravity Integration**
-  - Headless persistent process execution via `agy` CLI with NDJSON streaming (`stream-json`).
-  - Automated session tracking, workspace binding, Git branch synchronization, and token/quota telemetry.
-
-- 🟣 **Anthropic Claude Code Integration**
-  - Headless execution via `claude` CLI (`--output-format stream-json --verbose`) with session continuation (`--resume`), model/effort selection, and live tool/file progress tracking.
-
-- ⚡ **Instant Remote Approvals & Push Notifications**
-  - Tool execution and file/command approvals pop up modally in real time over WebSocket with haptic feedback.
-  - Native Android notifications and **Firebase Cloud Messaging (FCM)** wake-up push alerts when the phone screen is off or the app is in the background.
-  - Fail-closed posture: unknown or expired approvals are rejected automatically.
-
-- 🔍 **Visual Git Diff Inspector**
-  - Per-message collapsible unified diff viewer with file stats (`+additions` / `-deletions`) and syntax-highlighted hunks.
-
-- 🗣️ **Voice Dictation (STT) & Vocal Responses (TTS)**
-  - Inline native Android speech recognition (`popup: false`) and fallback audio recording with local Whisper (`faster-whisper`) transcription.
-  - High-quality neural vocal synthesis via **Fish Audio** with automatic fallback to native Android / Web SpeechSynthesis voices.
-
-- 📊 **Live Usage & Quota Dashboard**
-  - Real-time visibility into Brain provider rate limits, active agent sessions, context window utilization, and account quota reset timers.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+- 🖥️ **Native Windows System Tray (`Nexus.exe`)**: Single-click native C# launcher ([windows/NexusTray.cs](windows/NexusTray.cs)) supervising the WSL background daemon in `tmux`, with `/health` monitoring, one-click browser launch, Tailscale/LAN URL copy, and "Start with Windows" integration.
+- 🔀 **Multi-Agent Orchestration**: Switch seamlessly between **Nexus Brain**, **OpenAI Codex**, **Google Gemini Antigravity (`agy`)**, and **Anthropic Claude Code (`claude`)** via a unified [`AgentService`](src/runtime/agent-service.ts) contract covering session lifecycle, model & reasoning-effort selection, token telemetry, turn timeouts, and cancellation.
+- 🧠 **Nexus Brain (Cloud Providers & Local Fallback)**: Conversational assistant for brainstorming, architecture, and read-only codebase exploration routed through Cerebras, Groq, Gemini, free OpenRouter models, and local Ollama fallback — consuming zero paid coding-agent quota during planning. Persists persona, preferences, and project memory locally and via Upstash Redis. Includes one-tap **Brain → Code Handoff**. See [docs/brain-cloud.md](docs/brain-cloud.md) and [docs/agent-memory.md](docs/agent-memory.md).
+- 🤖 **OpenAI Codex Integration**: Communicates via `codex app-server --stdio` over JSON-RPC with workspace-bound session reuse, streaming deltas, diff capture, and interactive approvals. See [docs/codex-sessions.md](docs/codex-sessions.md).
+- ✨ **Google Gemini Antigravity Integration**: Headless persistent execution via the `agy` CLI with NDJSON streaming (`stream-json`), workspace binding, Git branch synchronization, and quota telemetry. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+- 🟣 **Anthropic Claude Code Integration**: Headless streaming JSON execution (`--output-format stream-json --verbose`) with per-workspace session continuation (`--resume`), persisted model and effort preferences (`claude-sonnet-4-6`, reasoning effort), cumulative token/cost telemetry stored via `KeyValueStorage`, and live tool/file progress tracking.
+- ⚡ **Instant Remote Approvals & Push Notifications**: Real-time WebSocket approval modals with haptic feedback, native Android notifications, and **Firebase Cloud Messaging (FCM HTTP v1)** wake-up push alerts when the device is locked or backgrounded. Fail-closed posture rejects unknown or expired approvals automatically.
+- 🔍 **Visual Git Diff Inspector**: Per-message collapsible unified diff viewer with `+additions` / `-deletions` counts and syntax-highlighted hunks.
+- 🗣️ **Voice Dictation (STT) & Vocal Responses (TTS)**: Inline native Android speech recognition and fallback local Whisper (`faster-whisper`) transcription, paired with **Fish Audio** neural TTS and automatic fallback to native Android / Web `SpeechSynthesis`. See [docs/speech-local.md](docs/speech-local.md) and [docs/speech-voice.md](docs/speech-voice.md).
+- 📊 **Live Usage, Quota & Reliability Telemetry**: Tracks Brain provider rate limits, active agent sessions, context window utilization, quota reset timers, and client states (`READY`, `THINKING`, `CODING`, `SPEAKING`, `ERROR`, `OFFLINE`). See [docs/usage-dashboard.md](docs/usage-dashboard.md), [docs/logging.md](docs/logging.md), and [docs/reliability-audit.md](docs/reliability-audit.md).
+- ⚙️ **Tooling & Automation**: Shared `@nlabrazi/config-biome` checks, Node built-in test runner with coverage enforcement, Jenkins CI (`nabster-ci` on Node 24), and Renovate (`dev-platform` base preset).
 
 ---
 
-## 🏗️ Architecture
+<a id="architecture"></a>
+### 🏗️ Architecture
 
 ```text
 nexus/
@@ -157,398 +120,238 @@ nexus/
 │   ├── conversational/             # Nexus Brain (Cloud providers + Ollama + read-only tools)
 │   ├── codex/                      # OpenAI Codex App Server JSON-RPC client & service
 │   ├── antigravity/                # Google Gemini Antigravity (agy) NDJSON client & service
-│   ├── claude/                     # Anthropic Claude Code CLI streaming client & service
+│   ├── claude/                     # Anthropic Claude Code CLI client, model & session service
 │   ├── memory/                     # Local file & Upstash Redis HybridStorage
 │   ├── notifications/              # Firebase Cloud Messaging (FCM HTTP v1) push service
 │   ├── security/                   # Token authentication & IP rate-limiting
 │   ├── speech/                     # Local STT worker bridge & Fish Audio TTS service
+│   ├── logging/                    # Persistent structured daemon logging
 │   └── workspace/                  # Git & filesystem safety preflight checks
 ├── web/
 │   ├── app/
 │   │   ├── app.vue                 # Main workspace & HUD shell
-│   │   ├── components/             # Modular Vue 3 components (Diff, Approvals, Picker, Quota, etc.)
-│   │   ├── composables/            # Vue composables (Speech, Voice, Notifications, Agent, Chat, Diff)
+│   │   ├── components/             # Modular Vue 3 components (Diff, Approvals, Picker, Quota)
+│   │   ├── composables/            # Vue composables (Speech, Voice, Notifications, Agent, Chat)
 │   │   ├── types/                  # Shared frontend TypeScript definitions
-│   │   └── utils/                  # Tested pure logic (diff parser, markdown, speech, handoff)
-│   └── android/                    # Capacitor Android native project (ForegroundService + FCM)
+│   │   └── utils/                  # Pure logic (diff parser, markdown, speech, handoff)
+│   └── android/                    # Capacitor 8 Android native project (ForegroundService + FCM)
 └── windows/
-    ├── NexusTray.cs                # Native Windows System Tray application source
+    ├── NexusTray.cs                # Native Windows System Tray launcher source
     └── build-exe.bat               # One-click csc.exe compiler for Nexus.exe
 ```
 
-### Runtime Flow
-
-```text
-Mobile App (Android APK) / Web Browser
-      ↓  HTTP /api/* + WebSocket /ws
-NexusDaemonServer (src/daemon/daemon-server.ts)
-      ↓
-NexusRuntime (src/runtime/nexus-runtime.ts)
-      ↓
-WorkspaceGuard (Git & directory preflight)
-      ↓
-ConversationalService (Brain) | CodexService | AntigravityService | ClaudeService
-      ↓
-Cloud/Ollama API | codex app-server | agy CLI | claude CLI
-      ↓
-Real-time WebSocket chunks, tool progress, diffs & approval modals
-      ↓
-Mobile App / Web Browser (+ FCM Push & Fish Audio / Native TTS)
-```
-
 ---
 
-## 🛠️ Built With
+<a id="planned-features"></a>
+## 🚀 Planned Features
 
-- [![Windows][windows-shield]][windows-url]
-- [![Android][android-shield]][android-url]
-- [![TypeScript][typescript-shield]][typescript-url]
-- [![Node.js][node-shield]][node-url]
-- [![Vue.js][vue-shield]][vue-url]
-- Nuxt 4 & Capacitor 7 (Android)
-- OpenAI Codex CLI (`codex app-server`)
-- Google Gemini Antigravity CLI (`agy`)
-- Anthropic Claude Code CLI (`claude`)
-- Biome & esbuild
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# ✅ Getting Started
-
-## 📋 Requirements
-
-Nexus expects:
-
-- Windows 10/11 with WSL2 (Ubuntu/Linux environment)
-- Node.js 20+ & npm in WSL
-- `tmux` installed in WSL (used by `Nexus.exe` to supervise the background daemon)
-- At least one coding agent CLI installed and authenticated in WSL (`codex`, `agy`, or `claude`)
-- Optional: JDK 21 + Android SDK Platform 35 (for building the Android APK locally)
-
-Example environment checks in WSL:
-
-```bash
-node --version
-tmux -V
-codex --version
-agy --version
-claude --version
-```
-
----
-
-## 💻 Development Installation
-
-Clone the repository and install dependencies (root and web):
-
-```bash
-git clone https://github.com/nlabrazi/nexus.git
-cd nexus
-npm install
-cd web && npm install && cd ..
-```
-
-Validate and build the daemon and static web client:
-
-```bash
-npm run check-types
-npm run lint
-npm run package
-npm run web:build
-```
-
-For development-specific instructions, see:
-
-- [Development guide](docs/development.md)
-
----
-
-## 🤖 Codex Setup
-
-Install and authenticate the Codex CLI in your WSL environment:
-
-```bash
-codex --version
-which codex
-codex login status
-```
-
-Nexus communicates with Codex through `codex app-server --stdio`. See [Codex sessions](docs/codex-sessions.md).
-
----
-
-## ✨ Gemini Antigravity Setup
-
-Install the Google Gemini Antigravity CLI (`agy`) and verify model availability:
-
-```bash
-agy --version
-which agy
-agy models
-```
-
-Nexus executes Antigravity in headless streaming mode (`--input-format stream-json --output-format stream-json --sandbox`). See [Antigravity setup](docs/antigravity-setup.md).
-
----
-
-## 🟣 Claude Code Setup
-
-Install and authenticate Anthropic's `claude` CLI in WSL:
-
-```bash
-claude --version
-which claude
-```
-
-Nexus executes Claude Code in non-interactive streaming JSON mode and preserves conversation continuity across turns.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# 🛋️ Daily Usage
-
-## 🖥️ Windows System Tray (`Nexus.exe`)
-
-1. Launch `Nexus.exe` on Windows (or enable **Démarrer avec Windows** from its tray menu).
-2. `Nexus.exe` automatically starts `dist/daemon.js` inside a detached WSL `tmux` session (`nexus-daemon`) on port `4040`.
-3. Right-click the Nexus tray icon near the Windows clock to:
-   - Check daemon health (`[OK] En ligne (Port 4040)`).
-   - Open the Web application (`http://localhost:4040`).
-   - Copy the mobile URL (automatically prefers your Tailscale `100.x.y.z` or LAN IP).
-   - Restart or stop the daemon.
-
----
-
-## 📱 Mobile & Web App Controls
-
-From the Android app or Web browser:
-
-- **Home Screen**: Switch between **Mode Réflexion (Nexus Brain)** and **Mode Code (Codex / Antigravity / Claude)**, browse projects, or open Settings.
-- **Agent & Model Picker**: Tap the active agent pill in the top HUD to switch agents, select a specific model, or adjust reasoning effort (`low`, `medium`, `high`, `xhigh`).
-- **Voice Input**: Tap the microphone button for inline speech recognition (or server-side transcription) with optional auto-send.
-- **Brain → Code Handoff**: On any Brain response, tap **Transmettre au mode Code** to prefill the coding agent composer with an actionable implementation prompt.
-- **Diff Inspector**: Tap the modified files badge under an assistant reply to inspect syntax-highlighted unified git diffs.
-- **Approvals Modal**: Authorize or decline sensitive command/file operations in one tap.
-
-Detailed documentation:
-
-- [Nexus Brain cloud providers and API key setup](docs/brain-cloud.md)
-- [Agent Memory and Context Augmentation](docs/agent-memory.md)
-- [Local speech-to-text setup and test](docs/speech-local.md)
-- [Vocal configuration (Fish Audio & native TTS)](docs/speech-voice.md)
-- [Usage & Quota Dashboard](docs/usage-dashboard.md)
-- [Workspace and Git safety](docs/workspace-safety.md)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# 🔐 Security Model
-
-Nexus grants remote control over local coding agents, so the default posture is **fail closed**.
-
-### Authentication & Network
-
-- Token-based authentication (`Authorization: Bearer <token>`) with brute-force rate limiting (`AuthService`).
-- Designed for private local networks or encrypted **Tailscale** mesh VPN (`100.x.y.z`).
-- HTTP request body size limits enforced on all daemon endpoints.
-
-### Agent Sandboxing & Approvals
-
-- Coding agents run scoped to the active project workspace.
-- Sensitive operations trigger explicit remote approval requests with automatic timeout expiration.
-- Unknown or expired approval requests fail closed.
-
-### Workspace / Git
-
-Before allowing branch switches or sensitive workspace actions, Nexus performs Git and directory safety checks:
-
-- [Workspace safety](docs/workspace-safety.md)
-- [Codex errors & timeouts](docs/codex-errors.md)
-- [Regression tests](docs/regression-tests.md)
-
-### Sensitive Data
-
-Never commit sensitive credentials to the repository (ignored via `.gitignore`):
-
-```text
-.env / .env.local
-firebase-service-account.json
-google-services.json
-API keys & tokens
-```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# 📦 Private Packaging & Installation
-
-### 1. Build the Daemon & Web Bundle (WSL)
-
-```bash
-npm run package
-npm run web:build
-```
-
-### 2. Build `Nexus.exe` (Windows)
-
-From Windows CMD or PowerShell, run:
-
-```bat
-windows\build-exe.bat
-```
-
-This compiles [`windows/NexusTray.cs`](windows/NexusTray.cs) into `windows\Nexus.exe` (with the embedded version and icon) and copies `Nexus.exe` to your Windows Desktop.
-
-### 3. Build the Android APK
-
-```bash
-# Build APK with current version (outputs nexus-v<version>-b<build>.apk and nexus-debug.apk)
-npm run android:build
-
-# Bump patch version, synchronize version across daemon/web/exe/gradle, and build APK
-npm run android:release
-```
-
-Note: Binary artifacts (`*.exe`, `*.apk`) are intentionally excluded from Git via `.gitignore`, while their version metadata (`1.3.0`) is synchronized across `package.json`, `web/package.json`, `web/android/app/build.gradle`, `web/app/utils/app-version.mjs`, `src/daemon/`, and `windows/NexusTray.cs`.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# 🧪 Testing & Validation
-
-Nexus maintains comprehensive unit and regression suites across both the backend runtime and the frontend client:
-
-- **Backend Unit Tests (`329 tests`)**:
-  - `NexusRuntime` isolation, memory injection, and multi-backend cancellation
-  - `CodexService`, `AntigravityService`, and `ClaudeService` session lifecycle, streaming, approvals, and turn timeouts
-  - `ConversationalService` (Nexus Brain) provider fallback, cooldowns, and read-only workspace tools
-  - `HybridStorage` (local file + Upstash Redis synchronization)
-  - `ProjectRegistry` and `FcmService` (Firebase Cloud Messaging OAuth2 & push delivery)
-  - `WorkspaceGuard` and Git preflight safety checks
-  - Local Speech-to-Text (`SpeechService`) and Fish Audio / TTS error classification
-- **Frontend Unit Tests (`53 tests`)**:
-  - Approval payload parsing, unified diff hunk parsing, markdown sanitization, assistant state machine, Fish Audio & native Android TTS/STT playback, progress tracker, and quota dashboard formatting.
-
-Detailed test documentation:
-
-- [Regression tests](docs/regression-tests.md)
-- [Session persistence](docs/session-persistence.md)
-- [Codex sessions](docs/codex-sessions.md)
-- [Codex errors](docs/codex-errors.md)
-- [Gemini Antigravity setup](docs/antigravity-setup.md)
-- [Gemini Antigravity sessions](docs/antigravity-sessions.md)
-- [Gemini Antigravity models](docs/antigravity-models.md)
-- [Gemini Antigravity errors](docs/antigravity-errors.md)
-- [Workspace safety](docs/workspace-safety.md)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# 🧪 Development Commands
-
-```bash
-# TypeScript type-checking
-npm run check-types
-
-# Biome linter & formatter check
-npm run lint
-
-# Build production daemon bundle (dist/daemon.js)
-npm run package
-
-# Run backend unit tests
-npm run test:unit
-
-# Run frontend unit tests
-cd web && npm run test:unit
-
-# Run Nexus Daemon directly in terminal
-npm run daemon
-
-# Web / Mobile client (Nuxt 4)
-npm run web:dev         # Start Nuxt dev server (http://localhost:3000)
-npm run web:build       # Generate static web bundle (web/.output/public)
-
-# Android (Capacitor + Gradle)
-npm run android:sync    # Build web bundle and sync Capacitor Android project
-npm run android:build   # Build versioned Android APK
-npm run android:release # Bump patch version across project and build APK
-npm run android:open    # Open Android project in Android Studio
-```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
-
-# 🗺️ Roadmap
-
-### V1 (Completed)
-
-- [x] Unified standalone daemon (`dist/daemon.js`) with HTTP REST & WebSocket streaming
+- [x] Unified standalone daemon (`dist/daemon.js`) with HTTP REST, WebSocket streaming, and dynamic port handling
 - [x] Native Windows System Tray launcher (`Nexus.exe`)
-- [x] Nuxt 4 & Capacitor Android mobile client with ForegroundService
-- [x] Multi-backend orchestration: Nexus Brain, OpenAI Codex, Gemini Antigravity, and Claude Code
-- [x] Brain → Code one-tap handoff
-- [x] Instant remote approval modals with FCM push notifications
-- [x] Upstash Redis hybrid persistence for chat history, persona, and project memory
-- [x] Fish Audio neural TTS + native Android TTS/STT voice pipeline
-- [x] Collapsible unified Git diff inspector and live quota dashboard
-
-### Later
-
+- [x] Nuxt 4 & Capacitor 8 Android mobile client with ForegroundService and FCM push notifications
+- [x] Multi-backend orchestration: Nexus Brain, OpenAI Codex, Gemini Antigravity, and Claude Code (with model selection & session persistence)
+- [x] Brain → Code one-tap handoff, collapsible unified Git diff inspector, and live quota dashboard
+- [x] Fish Audio neural TTS + native Android TTS/STT voice pipeline and Upstash Redis hybrid persistence
 - [ ] Multi-node remote workstation federation
 - [ ] Custom voice wake-word on Android client
 - [ ] Automated background test runner notifications
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 ---
 
-# Fiabilité, voix et diagnostic
+<a id="built-with"></a>
+### 🏗️ Built With
 
-- [Logs persistants et diagnostic](docs/logging.md) : journalisation structurée du daemon et suivi des tâches.
-- [Configuration vocale](docs/speech-voice.md) : activation Fish Audio, voix système, vitesse et lecture automatique.
-- [Audit et périmètre de fiabilité](docs/reliability-audit.md).
-- [Tests et validations](docs/regression-tests.md#fiabilité-voix-et-interface).
-- [Dashboard des agents, modèles et quotas](docs/usage-dashboard.md) : données mesurées, renouvellement des limites et actualisation dans les paramètres.
-
-Le client affiche les états `READY`, `THINKING`, `CODING`, `SPEAKING`, `ERROR` et `OFFLINE`.
-Les paramètres détaillés restent accessibles depuis les menus secondaires.
-
----
-
-# 📄 License
-
-Nexus is proprietary software. All rights reserved.
-See [LICENSE](LICENSE) for the terms.
+* [![TypeScript][TypeScript.io]][TypeScript-url]
+* [![Node.js][NodeJS.io]][NodeJS-url]
+* [![Nuxt][Nuxt.js]][Nuxt-url]
+* [![Vue.js][Vue.js]][Vue-url]
+* [![Capacitor][Capacitor.io]][Capacitor-url]
+* [![Windows][Windows.io]][Windows-url]
+* [![Android][Android.io]][Android-url]
+* [![esbuild][esbuild.io]][esbuild-url]
+* [![Biome][Biome.io]][Biome-url]
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
----
+<!-- GETTING STARTED -->
+<a id="getting-started"></a>
+# ✅ Getting Started
+
+<a id="prerequisites"></a>
+### 📋 Prerequisites
+
+- **Windows 10/11** with **WSL2** (Linux environment)
+- **Node.js 24+** & **npm** in WSL
+- **`tmux`** in WSL (used by `Nexus.exe` to supervise the background daemon)
+- At least one coding agent CLI installed and authenticated in WSL:
+  - **OpenAI Codex** (`codex --version`, `codex login status`) — see [docs/codex-sessions.md](docs/codex-sessions.md)
+  - **Google Gemini Antigravity** (`agy --version`, `agy models`) — see [docs/antigravity-setup.md](docs/antigravity-setup.md)
+  - **Anthropic Claude Code** (`claude --version`)
+- Optional: **JDK 21 + Android SDK Platform 35** for building the Capacitor Android APK locally
+
+<a id="installation"></a>
+### 💻 Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/nlabrazi/nexus.git
+cd nexus
+
+# Install daemon dependencies and web/mobile client dependencies
+npm ci
+npm --prefix web ci
+
+# Validate types, lint, bundle the daemon, and generate the static web client
+npm run typecheck
+npm run check
+npm run package
+npm run web:build
+```
+
+See [docs/development.md](docs/development.md) for detailed development workflows.
+
+<a id="configuration"></a>
+### 🧩 Configuration
+
+Copy `.env.example` to `.env` and fill in your local values (never commit `.env`, `firebase-service-account.json`, or `google-services.json`):
+
+```bash
+cp .env.example .env
+```
+
+Main configuration groups in `.env`:
+
+- **Core daemon**: `NEXUS_CORE_PORT` (default `4040`), `NEXUS_CORE_HOST`, `NEXUS_CORE_AUTH_TOKENS`, `NEXUS_LOG_LEVEL`
+- **Nexus Brain providers**: `NEXUS_BRAIN_BACKEND` (`auto` / `ollama` / pinned cloud), `OLLAMA_HOST`, `CEREBRAS_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (see [docs/brain-cloud.md](docs/brain-cloud.md))
+- **Hybrid memory**: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `UPSTASH_API_KEY`
+- **Voice TTS**: `FISH_API_KEY`, `FISH_REFERENCE_ID`, `FISH_MODEL` (see [docs/speech-voice.md](docs/speech-voice.md))
+
+<a id="usage"></a>
+### ▶️ Usage
+
+```bash
+# Run the unified daemon directly in WSL
+npm run daemon
+
+# Start the Nuxt 4 web client in development mode (http://localhost:3000)
+npm run web:dev
+
+# Build the production daemon bundle (dist/daemon.js) and static web PWA (web/.output/public)
+npm run package
+npm run web:build
+```
+
+**Windows System Tray (`Nexus.exe`)**:
+1. Launch `Nexus.exe` on Windows (or enable **Start with Windows** in the tray menu) to start `dist/daemon.js` inside a detached WSL `tmux` session (`nexus-daemon`).
+2. Right-click the tray icon to check daemon health, open `http://localhost:4040`, copy your Tailscale/LAN mobile URL, or restart/stop the daemon.
+
+**Mobile & Web controls**: Switch between **Nexus Brain** and coding agents (**Codex / Antigravity / Claude**), select models and reasoning effort (`low`, `medium`, `high`, `xhigh`), dictate prompts by voice, trigger **Brain → Code Handoff**, inspect syntax-highlighted Git diffs, and approve sensitive operations remotely.
+
+<a id="security-model"></a>
+### 🔐 Security Model
+
+Nexus grants remote control over local coding agents and therefore defaults to **fail closed**:
+
+- **Authentication & transport**: Bearer token authentication (`Authorization: Bearer <token>`) with IP brute-force rate limiting and strict HTTP body size limits; designed for private LAN or encrypted **Tailscale** (`100.x.y.z`) networks.
+- **Scoped sandboxing & approvals**: Agents operate strictly within registered workspaces; sensitive actions require explicit remote approval and automatically expire/fail closed.
+- **Workspace & Git safety**: Preflight filesystem and Git checks run before branch switches or risky operations — see [docs/workspace-safety.md](docs/workspace-safety.md) and [docs/codex-errors.md](docs/codex-errors.md).
+
+<a id="private-packaging"></a>
+### 📦 Private Packaging
+
+```bash
+# 1. Build the daemon bundle and static PWA in WSL
+npm run package
+npm run web:build
+
+# 2. Compile Nexus.exe on Windows CMD/PowerShell
+#    windows\build-exe.bat
+
+# 3. Sync and build the Capacitor Android APK
+npm run android:sync
+npm run android:build
+
+# Bump patch version across daemon, web, tray, and Gradle, then build APK
+npm run android:release
+```
+
+Binary artifacts (`*.exe`, `*.apk`) are excluded via `.gitignore`.
+
+<a id="tests"></a>
+### 🧪 Tests
+
+```bash
+# TypeScript type-checking and Biome check
+npm run typecheck
+npm run check
+
+# Run daemon & runtime unit tests (Node built-in test runner)
+npm test
+
+# Run daemon unit tests with coverage (75% line coverage threshold)
+npm run test:coverage
+
+# Run web client unit tests and coverage
+npm --prefix web run test:unit
+npm --prefix web run test:coverage
+```
+
+Test coverage spans the daemon HTTP/WebSocket server, `NexusRuntime`, `CodexService`, `AntigravityService`, `ClaudeCodeService` (model selection, session persistence, telemetry), `ConversationalService`, `HybridStorage`, `ProjectRegistry`, `FcmService`, `WorkspaceGuard`, speech services, and frontend utilities. See [docs/regression-tests.md](docs/regression-tests.md) and [docs/session-persistence.md](docs/session-persistence.md).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTRIBUTING -->
+<a id="contributing"></a>
+# 🙌 Contributing
+
+This is a proprietary personal project. External pull requests and contributions are not accepted.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- LICENSE -->
+<a id="license"></a>
+### 📄 License
+
+**Proprietary — All rights reserved.** No permission is granted to use, copy, modify, distribute, sublicense, or sell this software without prior written authorization from the copyright holder. Third-party components remain subject to their respective licenses. See [LICENSE](LICENSE) for full terms.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<!-- CONTACT -->
+<a id="contact"></a>
+### 📬 Contact
+
+- 💼 [LinkedIn][linkedin-url]
+- 🌐 [Portfolio](https://www.nabster.dev/)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-
-[windows-shield]: https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white
-[windows-url]: https://www.microsoft.com/windows
-
-[android-shield]: https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white
-[android-url]: https://developer.android.com/
-
-[typescript-shield]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
-[typescript-url]: https://www.typescriptlang.org/
-
-[node-shield]: https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white
-[node-url]: https://nodejs.org/
-
-[vue-shield]: https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white
-[vue-url]: https://vuejs.org/
-
-[license-shield]: https://img.shields.io/badge/license-private-lightgrey?style=for-the-badge
+[contributors-shield]: https://img.shields.io/github/contributors/nlabrazi/nexus.svg?style=for-the-badge
+[contributors-url]: https://github.com/nlabrazi/nexus/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/nlabrazi/nexus.svg?style=for-the-badge
+[forks-url]: https://github.com/nlabrazi/nexus/network/members
+[stars-shield]: https://img.shields.io/github/stars/nlabrazi/nexus.svg?style=for-the-badge
+[stars-url]: https://github.com/nlabrazi/nexus/stargazers
+[issues-shield]: https://img.shields.io/github/issues/nlabrazi/nexus.svg?style=for-the-badge
+[issues-url]: https://github.com/nlabrazi/nexus/issues
+[license-shield]: https://img.shields.io/badge/license-Proprietary-red?style=for-the-badge
 [license-url]: LICENSE
+[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
+[linkedin-url]: https://www.linkedin.com/in/nabil-labrazi/
+[TypeScript.io]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
+[TypeScript-url]: https://www.typescriptlang.org/
+[NodeJS.io]: https://img.shields.io/badge/Node.js_24-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white
+[NodeJS-url]: https://nodejs.org/
+[Nuxt.js]: https://img.shields.io/badge/Nuxt_4-00DC82?style=for-the-badge&logo=nuxtdotjs&logoColor=white
+[Nuxt-url]: https://nuxt.com/
+[Vue.js]: https://img.shields.io/badge/Vue_3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white
+[Vue-url]: https://vuejs.org/
+[Capacitor.io]: https://img.shields.io/badge/Capacitor_8-119EFF?style=for-the-badge&logo=capacitor&logoColor=white
+[Capacitor-url]: https://capacitorjs.com/
+[Windows.io]: https://img.shields.io/badge/Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white
+[Windows-url]: https://www.microsoft.com/windows
+[Android.io]: https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white
+[Android-url]: https://developer.android.com/
+[esbuild.io]: https://img.shields.io/badge/esbuild-FFCF00?style=for-the-badge&logo=esbuild&logoColor=black
+[esbuild-url]: https://esbuild.github.io/
+[Biome.io]: https://img.shields.io/badge/Biome-60A5FA?style=for-the-badge&logo=biome&logoColor=white
+[Biome-url]: https://biomejs.dev/
