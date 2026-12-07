@@ -546,7 +546,7 @@ suite('NexusDaemonServer unified secure daemon', () => {
               `Host: 127.0.0.1:${port}\r\n` +
               'Upgrade: websocket\r\n' +
               'Connection: Upgrade\r\n' +
-              'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n' +
+              'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n' + // gitleaks:allow (RFC 6455 sample nonce)
               'Sec-WebSocket-Version: 13\r\n' +
               extraHeaders +
               '\r\n',
@@ -576,7 +576,7 @@ suite('NexusDaemonServer unified secure daemon', () => {
             `Host: 127.0.0.1:${port}\r\n` +
             'Upgrade: websocket\r\n' +
             'Connection: Upgrade\r\n' +
-            'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n' +
+            'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n' + // gitleaks:allow (RFC 6455 sample nonce)
             'Sec-WebSocket-Version: 13\r\n\r\n',
         )
       })

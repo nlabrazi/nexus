@@ -65,7 +65,7 @@ suite('WebSocketServerConnection and upgradeHttpToWebSocket', () => {
     assert.equal(badSocket.destroyed, true)
 
     const socket = new FakeSocket()
-    const key = 'dGhlIHNhbXBsZSBub25jZQ=='
+    const key = 'dGhlIHNhbXBsZSBub25jZQ==' // gitleaks:allow (RFC 6455 sample nonce)
     const expectedAccept = createHash('sha1')
       .update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
       .digest('base64')
