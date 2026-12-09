@@ -120,7 +120,7 @@ try {
   )
   if (version.status !== 0 || major < 21 || major > 23 || !major) {
     throw new Error(
-      'Ce projet nécessite un JDK 21 (Gradle 8.11). Installez-le et renseignez JAVA_HOME.',
+      'Ce projet nécessite un JDK 21 (Gradle 9). Installez-le et renseignez JAVA_HOME.',
     )
   }
 
@@ -137,11 +137,13 @@ try {
     configuredSdk,
   ].find(
     (candidate) =>
-      candidate && fs.existsSync(path.join(candidate, 'platforms', 'android-35', 'android.jar')),
+      candidate &&
+      (fs.existsSync(path.join(candidate, 'platforms', 'android-37.0', 'android.jar')) ||
+        fs.existsSync(path.join(candidate, 'platforms', 'android-37', 'android.jar'))),
   )
   if (!sdk)
     throw new Error(
-      'SDK Android Linux/Windows introuvable : installez la plateforme Android 35 et renseignez ANDROID_HOME.',
+      'SDK Android Linux/Windows introuvable : installez la plateforme Android 37 et renseignez ANDROID_HOME.',
     )
   env.ANDROID_HOME = sdk
   env.ANDROID_SDK_ROOT = sdk
