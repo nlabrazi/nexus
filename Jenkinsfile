@@ -6,6 +6,10 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
+        buildDiscarder(logRotator(
+            artifactDaysToKeepStr: '7',
+            artifactNumToKeepStr: '10'
+        ))
     }
 
     stages {
@@ -28,6 +32,7 @@ pipeline {
                 stage('Install') {
                     steps {
                         npmCi()
+                        npmCi(workingDir: 'web', useGithubPackages: false)
                     }
                 }
 
@@ -52,6 +57,22 @@ pipeline {
                 stage('Build') {
                     steps {
                         sh 'npm run build'
+                    }
+                }
+
+                stage('Web unit tests') {
+                    steps {
+                        dir('web') {
+                            sh 'npm run test:unit'
+                        }
+                    }
+                }
+
+                stage('Web generate') {
+                    steps {
+                        dir('web') {
+                            sh 'npm run generate'
+                        }
                     }
                 }
             }
