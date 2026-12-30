@@ -119,7 +119,7 @@ OPTIONS:
   await daemon.start()
 
   console.log('================================================================')
-  console.log('  🛡️ NEXUS SECURE DAEMON v1.3.0')
+  console.log('  🛡️ NEXUS SECURE DAEMON v1.3.1')
   console.log('================================================================')
   console.log(`  • URL HTTP & WS  : http://${host}:${port}`)
   console.log(`  • Confinement    : ${allowedRoot} (🔒 Jail étanche actif)`)
