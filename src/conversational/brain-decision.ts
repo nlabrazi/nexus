@@ -33,6 +33,21 @@ export const VALID_BRAIN_ACTIONS = new Set<BrainDecision['action']>([
   'switch_project',
 ])
 
+export function brainDecisionJsonSchema(toolsAllowed: boolean) {
+  return {
+    type: 'object',
+    additionalProperties: false,
+    required: ['action', 'text'],
+    properties: {
+      action: {
+        type: 'string',
+        enum: toolsAllowed ? Array.from(VALID_BRAIN_ACTIONS) : ['reply'],
+      },
+      text: { type: 'string' },
+    },
+  }
+}
+
 const VALID_ACTIONS = VALID_BRAIN_ACTIONS
 
 const OPTIONAL_TEXT_ACTIONS = new Set<BrainDecision['action']>([
