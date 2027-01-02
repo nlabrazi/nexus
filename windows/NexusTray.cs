@@ -10,8 +10,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Nexus Agent")]
 [assembly: AssemblyProduct("Nexus")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace NexusTrayApp
 {
@@ -87,7 +87,7 @@ namespace NexusTrayApp
             // Création du Menu Contextuel
             contextMenu = new ContextMenuStrip();
 
-            var headerItem = new ToolStripMenuItem("Nexus Agent v1.3.0");
+            var headerItem = new ToolStripMenuItem("Nexus Agent v1.3.1");
             headerItem.Enabled = false;
             headerItem.Font = new Font(headerItem.Font, FontStyle.Bold);
             contextMenu.Items.Add(headerItem);

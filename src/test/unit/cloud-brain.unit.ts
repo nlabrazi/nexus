@@ -1,10 +1,12 @@
 import * as assert from 'node:assert/strict'
 import { suite, test } from 'node:test'
+import { VALID_BRAIN_ACTIONS } from '../../conversational/brain-decision'
 import {
   BrainProviderError,
   CloudBrainModel,
   CloudProvider,
 } from '../../conversational/cloud-model'
+import { LogRecord, logger } from '../../logging/logger'
 
 const messages = [
   { role: 'user' as const, text: 'Question privée' },
@@ -53,7 +55,8 @@ suite('Cloud Brain adapters', () => {
     })
   }
 
-  test('Gemini uses header authentication, native JSON output and ignores thinking parts', async (t) => {
+  test('Gemini uses header authentication, native JSON schema and ignores thinking parts', async (t) => {
+    const requests: Array<{ body: Record<string, unknown> }> = []
     t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
       assert.equal(
         url,
@@ -61,9 +64,8 @@ suite('Cloud Brain adapters', () => {
       )
       assert.ok(!url.includes('test-secret-key'))
       assert.equal(new Headers(init.headers).get('x-goog-api-key'), 'test-secret-key')
-      const body = JSON.parse(String(init.body))
-      assert.equal(body.generationConfig.responseMimeType, 'application/json')
-      assert.match(body.systemInstruction.parts[0].text, /Outils autorisés : non/)
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>
+      requests.push({ body })
       return new Response(
         JSON.stringify({
           candidates: [
@@ -78,6 +80,78 @@ suite('Cloud Brain adapters', () => {
       )
     })
     assert.deepEqual(await cloud('gemini').decide(messages, undefined, false, signal()), decision)
+    assert.deepEqual(
+      await cloud('gemini').decide(
+        [
+          { role: 'user', text: 'Tour 1' },
+          { role: 'assistant', text: 'Réponse précédente' },
+          { role: 'user', text: 'Tour 2' },
+        ],
+        undefined,
+        true,
+        signal(),
+      ),
+      decision,
+    )
+
+    const firstGen = requests[0].body.generationConfig as Record<string, unknown>
+    assert.equal(firstGen.responseMimeType, 'application/json')
+    assert.deepEqual(firstGen.responseJsonSchema, {
+      type: 'object',
+      additionalProperties: false,
+      required: ['action', 'text'],
+      properties: {
+        action: { type: 'string', enum: ['reply'] },
+        text: { type: 'string' },
+      },
+    })
+    assert.match(
+      (requests[0].body.systemInstruction as { parts: Array<{ text: string }> }).parts[0].text,
+      /Outils autorisés : non/,
+    )
+
+    const secondGen = requests[1].body.generationConfig as Record<string, unknown>
+    assert.deepEqual(secondGen.responseJsonSchema, {
+      type: 'object',
+      additionalProperties: false,
+      required: ['action', 'text'],
+      properties: {
+        action: { type: 'string', enum: Array.from(VALID_BRAIN_ACTIONS) },
+        text: { type: 'string' },
+      },
+    })
+    const contents = requests[1].body.contents as Array<{
+      role: string
+      parts: Array<{ text: string }>
+    }>
+    assert.equal(contents[1].role, 'model')
+    assert.equal(
+      contents[1].parts[0].text,
+      JSON.stringify({ action: 'reply', text: 'Réponse précédente' }),
+    )
+  })
+
+  test('OpenAI-compatible providers also wrap prior assistant turns as JSON decisions', async (t) => {
+    let sentMessages: Array<{ role: string; content: string }> = []
+    t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as {
+        messages: Array<{ role: string; content: string }>
+      }
+      sentMessages = body.messages
+      return completion()
+    })
+    await cloud('groq').decide(
+      [
+        { role: 'user', text: 'Salut' },
+        { role: 'assistant', text: 'Bonjour' },
+        { role: 'user', text: 'Suite' },
+      ],
+      undefined,
+      true,
+      signal(),
+    )
+    assert.equal(sentMessages[2].role, 'assistant')
+    assert.equal(sentMessages[2].content, JSON.stringify({ action: 'reply', text: 'Bonjour' }))
   })
 
   test('provider HTTP errors are classified without exposing the response body', async (t) => {
@@ -111,21 +185,31 @@ suite('Cloud Brain adapters', () => {
   })
 
   test('invalid JSON, invalid decisions and unauthorized tool requests cannot reach the tool dispatcher', async (t) => {
-    for (const raw of [
-      '',
-      'not JSON',
-      'null',
-      '{}',
-      '{"action":"shell","text":"rm"}',
-      '{"action":"reply","text":42}',
-      '{"action":"inspect_project","text":"nexus"}',
-    ]) {
+    const records: LogRecord[] = []
+    const detach = logger.addSink((record) => records.push(record))
+    t.after(detach)
+    for (const [raw, expectedReason] of [
+      ['', 'empty_content'],
+      ['not JSON SECRET_PAYLOAD', 'invalid_json'],
+      ['"bare json string SECRET_PAYLOAD"', 'non_object_decision'],
+      ['null', 'non_object_decision'],
+      ['{}', 'invalid_shape'],
+      ['{"action":"shell","text":"rm"}', 'invalid_shape'],
+      ['{"action":"reply","text":42}', 'invalid_shape'],
+      ['{"action":"inspect_project","text":"nexus"}', 'tools_disabled'],
+    ] as const) {
+      records.length = 0
       const stub = t.mock.method(globalThis, 'fetch', async () => completion(raw))
       await assert.rejects(
         cloud('groq').decide(messages, undefined, false, signal()),
         (error: unknown) =>
           error instanceof BrainProviderError && error.code === 'invalid_response',
       )
+      assert.ok(
+        records.some((r) => r.operation === 'invalid_response' && r.status === expectedReason),
+        `expected invalid_response reason ${expectedReason}`,
+      )
+      assert.ok(!JSON.stringify(records).includes('SECRET_PAYLOAD'))
       stub.mock.restore()
     }
   })

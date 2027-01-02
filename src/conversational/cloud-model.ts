@@ -1,6 +1,6 @@
-import { DiagnosticError, registerLogSecret } from '../logging/logger'
+import { DiagnosticError, logger, registerLogSecret } from '../logging/logger'
 import { ProviderUsage } from '../runtime/dashboard-types'
-import { brainSystemPrompt, parseBrainDecision } from './brain-decision'
+import { brainDecisionJsonSchema, brainSystemPrompt, parseBrainDecision } from './brain-decision'
 import { BrainDecision, BrainMessage, BrainModel } from './model'
 import {
   emptyProviderUsage,
@@ -125,14 +125,30 @@ export class CloudBrainModel implements BrainModel {
     const url = gemini
       ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
       : ENDPOINTS[this.provider as Exclude<CloudProvider, 'gemini'>]
+    const provider = this.provider
+    const model = this.model
+    const formatMessageText = (m: BrainMessage): string =>
+      m.role === 'assistant' ? JSON.stringify({ action: 'reply', text: m.text }) : m.text
+    function failInvalid(reason: string): never {
+      logger.warn('Brain', 'invalid_response', {
+        provider,
+        model,
+        status: reason,
+      })
+      throw new BrainProviderError(provider, 'invalid_response')
+    }
     const body = gemini
       ? {
           systemInstruction: { parts: [{ text: system }] },
           contents: messages.map((m) => ({
             role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.text }],
+            parts: [{ text: formatMessageText(m) }],
           })),
-          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096 },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: brainDecisionJsonSchema(toolsAllowed),
+            maxOutputTokens: 4096,
+          },
         }
       : {
           model: this.model,
@@ -142,7 +158,7 @@ export class CloudBrainModel implements BrainModel {
             { role: 'system', content: system },
             ...messages.map((m) => ({
               role: m.role === 'tool' ? 'user' : m.role,
-              content: m.text,
+              content: formatMessageText(m),
             })),
           ],
           response_format: { type: 'json_object' },
@@ -193,8 +209,7 @@ export class CloudBrainModel implements BrainModel {
         }>
         promptFeedback?: { blockReason?: string }
       }
-      if (!data || typeof data !== 'object')
-        throw new BrainProviderError(this.provider, 'invalid_response')
+      if (!data || typeof data !== 'object') failInvalid('non_object_payload')
       recordTokenUsage(this.usage, data)
       const actualModel = (data as { model?: unknown }).model
       if (typeof actualModel === 'string' && /^[a-zA-Z0-9_./:@-]{1,200}$/.test(actualModel))
@@ -207,8 +222,7 @@ export class CloudBrainModel implements BrainModel {
           (candidate?.finishReason && !['STOP', 'MAX_TOKENS'].includes(candidate.finishReason))
         )
           throw new BrainProviderError(this.provider, 'refused')
-        if (candidate?.finishReason === 'MAX_TOKENS')
-          throw new BrainProviderError(this.provider, 'invalid_response')
+        if (candidate?.finishReason === 'MAX_TOKENS') failInvalid('max_tokens')
         raw = candidate?.content?.parts
           ?.filter((p) => !p.thought)
           .map((p) => p.text ?? '')
@@ -218,17 +232,28 @@ export class CloudBrainModel implements BrainModel {
         if (choice?.message?.refusal || choice?.finish_reason === 'content_filter')
           throw new BrainProviderError(this.provider, 'refused')
         if (choice?.finish_reason && choice.finish_reason !== 'stop')
-          throw new BrainProviderError(this.provider, 'invalid_response')
+          failInvalid(choice.finish_reason === 'length' ? 'max_tokens' : 'unexpected_finish_reason')
         raw = choice?.message?.content
       }
-      if (typeof raw !== 'string' || !raw.trim())
-        throw new BrainProviderError(this.provider, 'invalid_response')
+      if (typeof raw !== 'string' || !raw.trim()) failInvalid('empty_content')
       try {
         const result = parseBrainDecision(raw, toolsAllowed)
         this.usage.lastStatus = 'success'
         return result
-      } catch {
-        throw new BrainProviderError(this.provider, 'invalid_response')
+      } catch (parseError) {
+        const reason =
+          parseError instanceof Error
+            ? parseError.message === 'Invalid decision JSON'
+              ? 'invalid_json'
+              : parseError.message === 'Invalid decision'
+                ? 'non_object_decision'
+                : parseError.message === 'Invalid decision shape'
+                  ? 'invalid_shape'
+                  : parseError.message === 'Tools are disabled'
+                    ? 'tools_disabled'
+                    : 'parse_failed'
+            : 'parse_failed'
+        failInvalid(reason)
       }
     } catch (error) {
       this.usage.lastStatus = signal.aborted
@@ -237,14 +262,14 @@ export class CloudBrainModel implements BrainModel {
           ? 'timeout'
           : error instanceof BrainProviderError
             ? error.code
-            : 'failed'
+            : error instanceof SyntaxError
+              ? 'invalid_response'
+              : 'failed'
       signal.throwIfAborted()
       if (deadline.aborted) throw new BrainProviderError(this.provider, 'timeout')
       if (error instanceof BrainProviderError) throw error
-      throw new BrainProviderError(
-        this.provider,
-        error instanceof SyntaxError ? 'invalid_response' : 'network',
-      )
+      if (error instanceof SyntaxError) failInvalid('response_json_parse')
+      throw new BrainProviderError(this.provider, 'network')
     } finally {
       this.usage.lastDurationMs = Date.now() - startedAt
     }
